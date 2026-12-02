@@ -1,23 +1,11 @@
-"""Feature selection driven by HistGradientBoosting.
-
-1. Rank every engineered feature with permutation importance (log-loss based) of a
-   HistGradientBoostingClassifier on a validation split of the TRAINING data.
-2. Walk down the ranking, fitting a HGB on the top-k features, and record validation
-   accuracy / AUC for every k.
-3. Keep the smallest k whose accuracy is within SELECTION_TOLERANCE of the best.
-The test set is never touched here.
-"""
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.inspection import permutation_importance
 from sklearn.metrics import accuracy_score, roc_auc_score
 from sklearn.model_selection import train_test_split
-
 import config
 from src.data_prep import CATEGORICAL_FEATURES
-
-
 def _hgb():
     return HistGradientBoostingClassifier(
         categorical_features="from_dtype", max_iter=150, learning_rate=0.1,
